@@ -1,0 +1,130 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 HOVLEM Plush Lab contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: blob:; media-src blob:; form-action 'none'; base-uri 'none'">
+  <title>HOVLEM · Plush Lab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><div class="bar shell">
+    <div class="brand">
+      <svg viewBox="0 0 38 34" width="32" height="30" aria-hidden="true"><path fill="#e66035" d="M7 2h10l-3 11h10l3-11h10l-7 30H20l3-12H13l-3 12H0z"/></svg>
+      HOVLEM <span>Plush Lab</span>
+    </div>
+    <div class="row"><span class="local" data-en="Local processing">圖片留在本機</span><button id="lang">English</button></div>
+  </div></header>
+  <main class="shell">
+    <noscript>JavaScript is required. 請啟用 JavaScript。</noscript>
+    <div class="intro">
+      <div><h1 data-en="Plush pattern & motion studio">絨毛玩偶打版與機芯模擬</h1>
+        <p data-en="Start with a front view. Trace the silhouette, test a mechanism and export a first pattern.">從一張正面圖開始，確認輪廓、試放機芯，再匯出試作紙樣。</p>
+      </div>
+      <div class="row"><button id="example" data-en="Reset example">還原範例</button>
+        <button id="choose" class="primary" data-en="Import image">匯入玩偶圖片</button>
+        <input type="file" id="file" hidden accept="image/jpeg,image/png,image/webp">
+      </div>
+    </div>
+    <div class="work">
+      <aside>
+        <section class="card source">
+          <div class="spread"><h2><i>01</i><span data-en="Front view">玩偶正面圖</span></h2><span id="meta"></span></div>
+          <div class="frame" id="drop"><canvas id="trace" width="680" height="500" aria-label="Outline editor"></canvas></div>
+          <p class="sub" id="instructions"></p>
+          <div class="row small"><button id="manual" data-en="Trace by hand">手動描邊</button>
+            <button id="undo" data-en="Undo">復原</button><button id="auto" data-en="Auto trace">自動取輪廓</button>
+          </div>
+          <div id="trace-controls"></div>
+          <p id="trace-note" class="sub"></p>
+          <p class="sub" data-en="Drop a front-view PNG, JPG or WebP here. Use a plain or transparent background.">可拖入 PNG、JPG、WebP。請選用單一玩偶的正面圖，背景以純色或透明為佳。</p>
+        </section>
+        <section class="card">
+          <h2><i>02</i><span data-en="Pattern dimensions">紙樣尺寸</span><small>mm</small></h2>
+          <div class="fields" id="sizes"></div>
+          <p class="sub" data-en="Enter the height of the flat seam line. Stuffing changes the final shape and height.">高度指平放時的縫線高度。填棉後的立體外形及成品高度會改變。</p>
+        </section>
+      </aside>
+      <div class="results">
+        <section class="card studio">
+          <div class="spread top">
+            <nav><button id="to-motion" data-en="Motion preview">機芯模擬</button><button id="to-pattern" data-en="Sewing pattern">裁片圖</button></nav>
+            <span id="indicator"></span>
+          </div>
+          <p id="error" role="alert" hidden></p>
+          <div id="motion">
+            <div id="screen"><canvas id="preview" width="1200" height="660" aria-label="Plush and linkage"></canvas></div>
+            <div class="spread control">
+              <div class="row">
+                <button id="play"></button>
+                <label class="tick"><input id="overlay" type="checkbox" checked><span data-en="Show motor box">顯示機芯位置</span></label>
+              </div>
+              <button id="record" class="primary" data-en="Record 6 s">錄製 6 秒影片</button>
+            </div>
+            <p id="video-note" class="sub" role="status"></p>
+            <div class="row" id="download-video" hidden><a id="video-link" download data-en="Download video">下載影片</a><span id="video-info"></span></div>
+          </div>
+          <div id="pattern" hidden>
+            <div id="paper"><img id="sheet" alt="Front, mirrored back and side panels"></div>
+            <div class="spread control">
+              <div class="row"><button id="zoom-out">−</button><output id="zoom">100%</output><button id="zoom-in">＋</button></div>
+              <button id="export-top" class="primary" data-en="Save full-size SVG">下載原尺寸 SVG</button>
+            </div>
+            <p class="sub" data-en="The zoom only changes this preview. Print the SVG at actual size. Verify the 50 mm gauge.">縮放只影響預覽。列印 SVG 請選原尺寸，先量測 50 mm 校正線。</p>
+          </div>
+        </section>
+        <section class="card controls">
+          <div class="spread"><h2><i>03</i><span data-en="Mechanism layout">機芯配置</span></h2>
+            <span data-en="Crank & slotted rocker">曲柄與槽桿</span></div>
+          <div class="fields trio" id="motor"></div>
+          <div class="fields" id="motion-controls"></div>
+          <p id="fit" role="status"></p>
+          <p class="sub" data-en="Check assumes 5 mm clearance per side and a rigid shell. It does not model fabric stretch, wiring, torque or the weight of stuffing.">以每側預留 5 mm、外殼剛性擺動估算。未模擬布料拉伸、走線、扭力和填棉重量。</p>
+        </section>
+        <section class="card export">
+          <h2><i>04</i><span data-en="Prototype files">試作檔案</span></h2>
+          <div id="report"></div>
+          <div class="row"><button id="svg" class="primary" data-en="Pattern SVG">裁片 SVG</button>
+            <button id="dxf" data-en="Stitch DXF">縫線 DXF</button>
+            <button id="spec" data-en="Prototype notes">試作規格單</button>
+          </div>
+          <p class="sub" id="advice"></p>
+          <p class="sub" data-en="Use SVG for cutting. DXF contains stitch geometry and side-band cuts only. Check any tight corners by hand.">裁剪以 SVG 為準。DXF 提供縫線幾何與側圍裁線，前後片沒有 DXF 外裁線。狹窄凹角請人工複核。</p>
+        </section>
+      </div>
+    </div>
+    <footer>
+      <b>HOVLEM Plush Lab · v0.1.0</b>
+      <span data-en="Prototype only. A single view cannot recover hidden panels or a complete 3D toy. Test in scrap fabric before tooling.">本工具以正面輪廓、鏡像背片及等寬側圍試作，無法從單張圖還原完整立體版型。開模前請先以便宜布料試縫。</span>
+    </footer>
+  </main>
+  <script src="contour.js"></script>
+  <script src="pattern.js"></script>
+  <script src="motion.js"></script>
+  <script src="sample.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

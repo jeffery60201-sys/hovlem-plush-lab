@@ -1,0 +1,21 @@
+# Local customer designs and exports
+dist/
+local/
+private/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.svg
+*.dxf
+*.pdf
+*.mp4
+*.webm
+*.json
+*.zip
+*.log
+.env
+.env.*
+node_modules/
+.DS_Store
+Thumbs.db
