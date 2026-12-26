@@ -14,13 +14,19 @@
   const pixels = src.getContext('2d',{willReadFrequently:true});
   let points = [], manual = false, drag = null, history = [], warning = '', traceError = '';
   let sample = 'maple', sourceVersion = 0, pixelData, drawMap, deferred;
-  let panel = 'motion', zoom = 100, sheetURL, movieURL, pattern, fit, config;
+  let panel = 'motion', zoom = 100, sheetURL, movieURL, movieBlob, pattern, fit, config;
   let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let seconds = 0, previous = 0, recording = null, raf = 0;
   let soundContext, customAudio, audioVersion = 0, busy = false;
   const mixer = document.createElement('canvas');
   mixer.width=1200; mixer.height=660;
   const mixCtx = mixer.getContext('2d');
+  const factory=PlushFactory.init({save,applyHousing(dim) {
+    for(const [field,number] of Object.entries(dim)) $(field).value=number;
+    $('overlay').checked=true;
+    $('closeup').checked=false;
+    render(); switchTo('motion'); $('to-motion').scrollIntoView({block:'start'});
+  }});
   const supported = typeof MediaRecorder !== 'undefined' && !!preview.captureStream;
   const fields = [
     ['trace-controls','threshold','背景色容差','Background tolerance',0,150,38,''],
@@ -157,9 +163,9 @@
   }
   $('choose').onclick = () => $('file').click();
   $('file').onchange = e => {loadFile(e.target.files[0]); e.target.value='';};
-  $('maple').onclick = () => example();
-  $('example').onclick = () => example('santa');
-  $('pip').onclick = () => example('pip');
+  for (const [id,kind] of [['maple','maple'],['example','santa'],['pip','pip']]) {
+    $(id).onclick=()=>{example(kind);switchTo('motion');};
+  }
   $('drop').ondragover = e => {e.preventDefault(); $('drop').classList.add('active');};
   $('drop').ondragleave = () => $('drop').classList.remove('active');
   $('drop').ondrop = e => {e.preventDefault(); $('drop').ondragleave(); loadFile(e.dataTransfer.files[0]);};
@@ -250,7 +256,7 @@
   function summary() {
     const c = config;
     return [
-      'HOVLEM Plush Lab   /   v0.1.0   /   '+t('試作規格','PROTOTYPE SHEET'),
+      'HOVLEM Plush Lab   /   v0.3.0   /   '+t('試作規格','PROTOTYPE SHEET'),
       t('平放縫線（寬 × 高）','Flat seam (W × H)')+'   '+num(pattern.width)+' × '+c.height+' mm',
       t('前片周長','Front seam perimeter')+'   '+num(pattern.perimeter)+' mm',
       t('側片厚度 / 縫份 / 返口','Gusset / allowance / turning gap')+'   '+[c.depth,c.seam,c.opening].join(' / ')+' mm',
@@ -272,7 +278,7 @@
   }
   function clearMovie() {
     if (movieURL) URL.revokeObjectURL(movieURL);
-    movieURL = null;
+    movieURL = movieBlob = null;
     $('video-link').removeAttribute('href');
     $('download-video').hidden = true;
     $('replay').pause();
@@ -314,6 +320,7 @@
         pattern = PlushPattern.build({...data,outline:points});
         config = {...data,texture:src,outline:points,pivotX:data.pivotX/100,pivotY:data.pivotY/100,
           overlay:$('overlay').checked,lang:language,
+          sound:$('sound').checked, model:({maple:'Maple',santa:'Santa',pip:'Pip'})[sample]||'Custom',
           holiday:sample==='santa'||sample==='maple',maple:sample==='maple',wave:$('wave').checked,lights:$('lights').checked,energy:0};
         fit = PlushMotion.fit(config);
       } catch (e) {
@@ -363,16 +370,31 @@
   function show(which) {
     panel = which;
     $('try').hidden = which!=='motion';
-    for (const id of ['pattern','motion']) {
+    for (const id of ['pattern','motion','factory']) {
       $(id).hidden = panel!==id || !config;
       $('to-'+id).setAttribute('aria-pressed',String(panel===id));
     }
-    put('indicator',!pattern ? '' : panel==='pattern' ?
+    factory.refresh({config,pattern,language,movieBlob,panel,source:src,sourceVersion});
+    put('indicator',!pattern || panel==='factory' ? '' : panel==='pattern' ?
       'A + B + '+pattern.bandCount+'C · 1:1' : '±'+config.angle+'°  ·  '+config.rpm+' rpm');
     updatePlayer();
   }
-  $('to-motion').onclick = () => show('motion');
-  $('to-pattern').onclick = () => show('pattern');
+  function switchTo(section) {
+    show(section);
+    try {historyURL(section);} catch { /* file: navigation can be restricted */ }
+  }
+  function historyURL(section) {
+    const hash='#'+section;
+    if (location.hash!==hash) window.history.replaceState(null,'',hash);
+  }
+  for (const page of ['motion','pattern','factory']) $('to-'+page).onclick=()=>switchTo(page);
+  $('to-kit').onclick=()=>{switchTo('factory');$('to-factory').scrollIntoView({block:'start'});};
+  function fromAddress() {
+    if (busy) return;
+    const section=location.hash.slice(1);
+    if (['factory','pattern','motion'].includes(section)) show(section);
+  }
+  window.addEventListener('hashchange',fromAddress);
   for(const id of ['overlay','sound','wave','lights','closeup']) $(id).onchange = render;
   $('lang').onclick = () => {
     language = t('en','zh');
@@ -505,6 +527,7 @@
     const type=s.rec.mimeType||s.chunks[0].type||'video/webm';
     const ext=type.includes('mp4')?'mp4':'webm';
     const blob=new Blob(s.chunks,{type});
+    movieBlob=blob;
     movieURL=URL.createObjectURL(blob);
     $('video-link').href=movieURL;
     $('video-link').download='HOVLEM-'+(config.maple?'Maple':config.holiday?'Santa':'plush')+'-'+config.height+'mm.'+ext;
@@ -533,7 +556,7 @@
     $('replay').pause();
     clearTimeout(deferred);
     ++audioVersion;
-    const enabled=Array.from(document.querySelectorAll('input:enabled,button:enabled'));
+    const enabled=Array.from(document.querySelectorAll('input:enabled,button:enabled,select:enabled'));
     for(const el of enabled) el.disabled=true;
     const s={enabled,video,chunks:[],failed:false};
     try {
@@ -595,6 +618,7 @@
     $('workspace').inert=false;
     $('loading').hidden=true;
     example();
+    fromAddress();
   }).catch(()=>{
     $('workspace').inert=false;
     $('loading').hidden=true;

@@ -164,3 +164,68 @@ footer span {max-width:800px}
  .intro .row {grid-template-columns:auto auto auto}
  .intro #choose {grid-column:1/-1}
 }
+
+/* Print and supplier workbench */
+.printbar,.print-pack {margin:0 20px 14px;flex-wrap:wrap}
+.print-pack {margin:10px 0 0}
+select {display:block;min-height:38px;border:1px solid #cad6d0;background:#fbfcfa;border-radius:7px;color:var(--ink);font:inherit;font-size:14px;padding:5px 10px;max-width:100%}
+#to-motion {scroll-margin-top:16px}
+#factory {border-top:1px solid var(--line)}
+.desk {padding:20px 22px}
+.desk+.desk {border-top:1px solid var(--line)}
+.desk .spread {flex-wrap:wrap}
+#brief {display:flex;align-items:center;gap:20px;background:var(--paper);border-radius:12px;overflow:hidden}
+#brief small {font-size:11px;font-weight:700;color:#994123;letter-spacing:1px}
+#brief h2 {font-size:23px;margin:4px 0}
+#brief div {padding:12px 12px 12px 0}
+#brief .sub {margin:2px 0}
+#bench {width:42%;height:auto}
+#order {display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px;padding-top:15px}
+#order select {width:100%;margin-top:4px;font-weight:500;font-size:16px}
+.packet {margin:17px 0 6px;padding:15px 16px;background:#eef4ec;border-radius:10px}
+.packet>div {flex:1 0 58%}
+.packet .sub {margin-top:3px}
+#privacy {gap:4px 20px}
+#privacy-note {margin-top:0}
+#kit-status {color:#a2381d}
+.comparison {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0 12px}
+.offer {padding:16px;border:1px solid #d7ded6;border-radius:11px}
+.offer .fields {gap:9px}
+.offer input[type=number] {font-size:15px;padding:4px 6px}
+.offer input[readonly] {background:#f8f4ec}
+.offer>strong {font-size:16px}
+.offer .space {font-size:13px;min-height:24px;color:#276552;margin-top:6px}
+#factory .fail {color:#9f3116}
+.estimate {display:grid;gap:1px;margin:12px 0;padding-top:9px;border-top:1px solid var(--line)}
+.estimate strong {font-size:19px;font-weight:660;overflow-wrap:anywhere}
+.offer button {width:100%;font-size:13px}
+#verdict {border-radius:9px;font-size:14px;background:#e8f4ea;padding:11px 13px;color:#174e40}
+#verdict.warn {background:#fcf0e2;color:#8c3d22}
+#draft {display:block;width:100%;resize:vertical;font:14px/1.65 "Segoe UI","Microsoft JhengHei",sans-serif;padding:14px;margin:13px 0;border:1px solid #d3d9d0;border-radius:9px;background:#fafbf8;color:var(--ink)}
+.desk .row button,.desk #simulate {padding:4px 11px;min-height:34px;font-size:13px}
+.desk button[aria-pressed=true] {background:var(--green);color:#fff}
+@media(max-width:1140px){.top #indicator {display:none}.top {gap:8px}}
+@media(max-width:990px){.desk {padding:15px}.comparison {gap:9px}.offer {padding:11px}.offer .fields {gap:6px}#brief {gap:11px}.offer label {font-size:12px}}
+@media(max-width:900px){nav button {font-size:13px;padding-inline:7px}}
+@media(max-width:590px){
+ .comparison {grid-template-columns:minmax(0,1fr)}
+ .desk {padding:13px}
+ #brief {display:block}
+ #bench {width:100%}
+ #brief div {padding:10px 14px}
+ #brief h2 {font-size:19px}
+ #order {gap:8px;grid-template-columns:1fr 1fr 1.2fr}
+ #order select {font-size:14px;padding:4px}
+ .top nav {max-width:100%;flex-wrap:wrap}
+ .printbar {margin-inline:12px}
+ .packet {padding:12px}
+ #kit {width:100%}
+}
+@media(max-width:530px){
+ .top {justify-content:space-between}
+ .top nav {width:100%}
+ .top nav button {flex:1}
+ .top .row {width:100%;justify-content:space-between}
+ .top #indicator:not(:empty) {display:block}
+ .top .row:has(#indicator:empty):has(#try[hidden]) {display:none}
+}

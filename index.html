@@ -28,7 +28,7 @@ SOFTWARE.
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: blob:; media-src blob:; form-action 'none'; base-uri 'none'">
   <title>HOVLEM · Plush Lab</title>
-  <link rel="stylesheet" href="style.css?v=120">
+  <link rel="stylesheet" href="style.css?v=300">
 </head>
 <body>
   <header><div class="bar shell">
@@ -71,7 +71,7 @@ SOFTWARE.
       <div class="results">
         <section class="card studio">
           <div class="spread top">
-            <nav><button id="to-motion" data-en="Motion preview">機芯模擬</button><button id="to-pattern" data-en="Sewing pattern">裁片圖</button></nav>
+            <nav><button id="to-motion" data-en="Motion preview">機芯模擬</button><button id="to-pattern" data-en="Sewing pattern">裁片圖</button><button id="to-factory" data-en="Factory">工廠打樣</button></nav>
             <div class="row"><span id="indicator"></span><button id="try" disabled data-en="Try Me · 6 s">按我試玩 · 6 秒</button></div>
           </div>
           <p id="error" role="alert" hidden></p>
@@ -106,7 +106,59 @@ SOFTWARE.
               <div class="row"><button id="zoom-out">−</button><output id="zoom">100%</output><button id="zoom-in">＋</button></div>
               <button id="export-top" class="primary" data-en="Save full-size SVG">下載原尺寸 SVG</button>
             </div>
+            <div class="spread printbar"><div class="row"><select id="print-format" aria-label="Paper"><option>A4</option><option value="Letter">US Letter</option></select><button id="tile-pdf" data-en="Tiled PDF">分頁紙樣 PDF</button></div><small id="pdf-count"></small></div>
+            <p class="sub" id="tile-note" data-en="Print at 100% with no scaling. Measure the 50 mm gauge. Cut one edge at the crosses, align with the next sheet and tape.">列印選 100% 原尺寸，先量 50 mm 校正尺。沿一側十字中心裁邊，與下一頁十字對齊後貼合。</p>
             <p class="sub" data-en="The zoom only changes this preview. Print the SVG at actual size. Verify the 50 mm gauge.">縮放只影響預覽。列印 SVG 請選原尺寸，先量測 50 mm 校正線。</p>
+          </div>
+          <div id="factory" hidden>
+            <div class="desk">
+              <div id="brief">
+                <canvas id="bench" width="1200" height="660" aria-label="Mechanism preview"></canvas>
+                <div>
+                  <small data-en="FIRST SAMPLE  /  QUOTE REQUEST">首樣開發　/　詢價</small>
+                  <h2 id="model-summary"></h2>
+                  <p class="sub" id="model-size"></p>
+                  <p class="sub" id="model-alert"></p>
+                </div>
+              </div>
+              <div id="order">
+                <label><span data-en="Target quantity">預計訂購量</span><input type="number" id="qty" min="1" max="1000000" step="1" required value="600"></label>
+                <label><span data-en="Quote currency">報價幣別</span><select id="currency"><option>USD</option><option>CNY</option><option>TWD</option><option>EUR</option></select></label>
+                <label><span data-en="Pattern paper">紙樣用紙</span><select id="format"><option>A4</option><option value="Letter">US Letter</option></select></label>
+              </div>
+              <div class="spread packet">
+                <div><strong data-en="Factory sample kit">工廠打樣包</strong><p class="sub" id="pack-list"></p></div>
+                <button id="kit" class="primary" data-en="Download ZIP">下載打樣包 ZIP</button>
+              </div>
+              <div class="row" id="privacy">
+                <label class="tick"><input id="include-photo" type="checkbox"><span data-en="Include illustrated preview">附上玩偶與機芯預覽圖</span></label>
+                <label class="tick"><input id="include-clip" type="checkbox" disabled><span data-en="Include recorded clip">附上已錄製的影片</span></label>
+              </div>
+              <p class="sub" id="privacy-note" data-en="No internal prices or original audio files are exported. Images and video can reveal your design and soundtrack. Review before sharing.">不含內部報價或原始音檔。預覽圖與影片可能含設計或音樂，分享前請確認內容。</p>
+              <p id="kit-status" role="status" class="sub"></p>
+            </div>
+            <div id="price-section" class="desk">
+              <div class="spread"><h2 data-en="Stock vs custom mechanism">公版機芯與新開模比價</h2>
+                <button id="simulate" data-en="Try sample prices">試算範例報價</button></div>
+              <p class="sub" data-en="Private. Use the same pricing basis for both quotes. Enter 0 for a waived fee. Blank values mean unknown.">內部試算。兩案請採用相同報價範圍，免收費填 0，未報價請留白。</p>
+              <div id="comparison" class="comparison"></div>
+              <div id="verdict" role="status"></div>
+              <div class="row" style="margin-top:12px"><button id="private-csv" disabled data-en="Save private costs CSV">下載內部比價 CSV</button>
+                <small data-en="Session only. Save before closing.">比價資料僅暫存於這一頁，關閉前請下載。</small></div>
+              <p id="formula" class="sub" data-en="First order = unit price × the larger of target quantity and MOQ + sample fee + tooling. Freight and duties excluded. Changing currencies does not convert amounts.">首單金額為單價乘以訂購量與 MOQ 兩者中的較大值，再加樣品費和模具費。未含運費與稅費，切換幣別不會換匯。</p>
+            </div>
+            <div class="desk">
+              <div class="spread">
+                <h2 data-en="Inquiry draft">詢價信預覽</h2>
+                <div class="row"><button id="rfq-zh">中文</button><button id="rfq-en">English</button></div>
+              </div>
+              <textarea id="draft" rows="10" aria-label="RFQ" readonly></textarea>
+              <div class="row">
+                <button id="copy-draft" data-en="Copy draft">複製詢價信</button>
+                <button id="save-draft" data-en="Save draft">下載詢價信</button>
+                <small id="copy-note" role="status"></small>
+              </div>
+            </div>
           </div>
         </section>
         <section class="card controls">
@@ -124,24 +176,32 @@ SOFTWARE.
             <button id="dxf" data-en="Stitch DXF">縫線 DXF</button>
             <button id="spec" data-en="Prototype notes">試作規格單</button>
           </div>
+          <div class="row print-pack">
+            <button id="paper-pdf" data-en="Tiled PDF">分頁紙樣 PDF</button>
+            <button id="to-kit" data-en="Factory kit & costing">打樣包與機芯比價</button>
+          </div>
           <p class="sub" id="advice"></p>
           <p class="sub" data-en="Use SVG for cutting. DXF contains stitch geometry and side-band cuts only. Check any tight corners by hand.">裁剪以 SVG 為準。DXF 提供縫線幾何與側圍裁線，前後片沒有 DXF 外裁線。狹窄凹角請人工複核。</p>
         </section>
       </div>
     </div>
     <footer>
-      <b>HOVLEM Plush Lab · v0.2.0</b>
+      <b>HOVLEM Plush Lab · v0.3.0</b>
       <span data-en="Prototype only. A single view cannot recover hidden panels or a complete 3D toy. Test in scrap fabric before tooling.">本工具以正面輪廓、鏡像背片及等寬側圍試作，無法從單張圖還原完整立體版型。開模前請先以便宜布料試縫。</span>
     </footer>
   </main>
-  <script src="contour.js?v=120"></script>
-  <script src="pattern.js?v=120"></script>
-  <script src="motion.js?v=120"></script>
-  <script src="sample.js?v=120"></script>
-  <script src="holiday.js?v=120"></script>
-  <script src="maple-art.js?v=120"></script>
-  <script src="maple.js?v=120"></script>
-  <script src="sound.js?v=120"></script>
-  <script src="app.js?v=120"></script>
+  <script src="contour.js?v=300"></script>
+  <script src="pattern.js?v=300"></script>
+  <script src="motion.js?v=300"></script>
+  <script src="sample.js?v=300"></script>
+  <script src="holiday.js?v=300"></script>
+  <script src="maple-art.js?v=300"></script>
+  <script src="maple.js?v=300"></script>
+  <script src="sound.js?v=300"></script>
+  <script src="tiles.js?v=300"></script>
+  <script src="sourcing.js?v=300"></script>
+  <script src="pack.js?v=300"></script>
+  <script src="factory.js?v=300"></script>
+  <script src="app.js?v=300"></script>
 </body>
 </html>

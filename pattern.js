@@ -319,7 +319,7 @@ function face(mirror) {
     text(10,bottom+14,'02   Stitch A to the upper edge and B to the lower edge. Leave orange open on A. Turn, stuff and close by hand.',3.6);
     text(10,bottom+21,'03   Print at actual size. Check the 50 mm gauge. Test curves and tight allowances on scrap fabric before production.',3.6);
     svg.push('</g></svg>');
-    return { svg: svg.join('\n'), dxf: dxf.finish(), width, perimeter, sheetWidth, sheetHeight, bandCount, warnings };
+    return { svg: svg.join('\n'), dxf: dxf.finish(), width, perimeter, sheetWidth, sheetHeight, bandCount, bandLengths: bands.map(b=>b.span), warnings };
   }
 
   const api = Object.freeze({ build });

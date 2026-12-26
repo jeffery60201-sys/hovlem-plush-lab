@@ -6,7 +6,7 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 
 const styles = ['style.css'];
-const scripts = ['contour.js', 'pattern.js', 'motion.js', 'sample.js', 'holiday.js', 'maple-art.js', 'maple.js', 'sound.js', 'app.js'];
+const scripts = ['contour.js', 'pattern.js', 'motion.js', 'sample.js', 'holiday.js', 'maple-art.js', 'maple.js', 'sound.js', 'tiles.js', 'sourcing.js', 'pack.js', 'factory.js', 'app.js'];
 
 function bundle(root) {
   // HTML parsers convert both CRLF and CR to LF before CSP verification.
@@ -23,9 +23,9 @@ function bundle(root) {
     }
     if (isScript) {
       hashes.push("'sha256-" + createHash('sha256').update(source, 'utf8').digest('base64') + "'");
-      changes.push({ marker: '<script src="' + file + '?v=120"></script>', value: '<script>' + source + '</script>' });
+      changes.push({ marker: '<script src="' + file + '?v=300"></script>', value: '<script>' + source + '</script>' });
     } else {
-      changes.push({ marker: '<link rel="stylesheet" href="' + file + '?v=120">', value: '<style>' + source + '</style>' });
+      changes.push({ marker: '<link rel="stylesheet" href="' + file + '?v=300">', value: '<style>' + source + '</style>' });
     }
   }
   changes[0].value = 'script-src ' + hashes.join(' ');

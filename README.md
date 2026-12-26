@@ -2,9 +2,18 @@
 
 [**Open the demo**](https://jeffery60201-sys.github.io/hovlem-plush-lab/) · [Download source ZIP](https://github.com/jeffery60201-sys/hovlem-plush-lab/archive/refs/heads/main.zip)
 
-**v0.2.0** · [繁體中文](README.zh-TW.md) · [MIT license](LICENSE)
+**v0.3.0** · [繁體中文](README.zh-TW.md) · [MIT license](LICENSE)
 
 Try an animated Christmas plush, then use one front view to draft a full-size test pattern and estimate space for a drive unit. Share a short clip with a sample maker to discuss which movements an existing mechanism can deliver.
+
+## [Factory kit and mechanism comparison](https://jeffery60201-sys.github.io/hovlem-plush-lab/?v=300#factory)
+
+1. Finalize the motion and settings. Record a clip before opening **Factory** if the recipient should see the movement. Changing the design resets the recording.
+2. Adjust the initial request of 600 units in USD. Ask for a stock mechanism drawing and a working sample before authorizing tooling.
+3. Select A4 or US Letter and download the ZIP. It contains Chinese and English inquiries, a blank vendor response form, a cut list, tiled PDF, full-size SVG, stitch DXF and instructions. A preview of a built-in toy is included by default. The preview of your imported design and any recorded video are opt-in. The pattern contains your silhouette. Nothing is sent automatically.
+4. Print the first page at **100%** without fitting. Check the 50 mm gauge. Follow row and column numbers. Trim through the crosses on one sheet, match the adjacent crosses and tape the 10 mm overlap. The tiled PDF is limited to 150 sheets. Use SVG for larger formats.
+5. Compare quotes on the same basis in one currency. Total equals unit price × max(requested quantity, MOQ) + sample fee + tooling. Leave unknown values blank and enter zero only for waived fees. For a higher fixed cost offset by lower unit prices, the crossover is the ceiling of the difference in fees divided by unit savings, floored at both MOQs. This assumes constant prices and excludes freight, duties, credits and holding costs. Check dimensions separately.
+6. The example quotes are fictional. Clear the example before entering actual costs. The app only recommends a candidate once both quotes are complete and checks the housing fit before comparing totals. The internal cost CSV is separate from the factory ZIP. Save it before closing.
 
 ## Meet Maple the reindeer
 
