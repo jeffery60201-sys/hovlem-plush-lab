@@ -13,7 +13,7 @@
   const src = document.createElement('canvas');
   const pixels = src.getContext('2d',{willReadFrequently:true});
   let points = [], manual = false, drag = null, history = [], warning = '', traceError = '';
-  let sample = 'santa', sourceVersion = 0, pixelData, drawMap, deferred;
+  let sample = 'maple', sourceVersion = 0, pixelData, drawMap, deferred;
   let panel = 'motion', zoom = 100, sheetURL, movieURL, pattern, fit, config;
   let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let seconds = 0, previous = 0, recording = null, raf = 0;
@@ -116,10 +116,14 @@
     history = []; drag = null; seconds = 0;
     zoomTo(100); captions(); autoTrace(false);
   }
-  function example(kind='santa') {
+  function example(kind='maple') {
     ++sourceVersion;
     for (const f of fields) $(f[1]).value = f[6];
-    if (kind==='santa') {
+    if (kind==='maple') {
+      Maple.front(src);
+      $('pivotY').value=73;
+      $('angle').value=10;
+    } else if (kind==='santa') {
       HolidayToy.front(src);
       $('pivotY').value=73;
       $('angle').value=9;
@@ -153,7 +157,8 @@
   }
   $('choose').onclick = () => $('file').click();
   $('file').onchange = e => {loadFile(e.target.files[0]); e.target.value='';};
-  $('example').onclick = () => example();
+  $('maple').onclick = () => example();
+  $('example').onclick = () => example('santa');
   $('pip').onclick = () => example('pip');
   $('drop').ondragover = e => {e.preventDefault(); $('drop').classList.add('active');};
   $('drop').ondragleave = () => $('drop').classList.remove('active');
@@ -259,6 +264,7 @@
       fitText(),
       t('展示週期 6 秒，按鍵觸發','Push-button show, 6 seconds'),
       t('聲音','Audio')+'   '+soundLabel()+'   LED '+(c.lights ? 'ON' : 'OFF'),
+      c.maple ? t('麋鹿 Maple。請確認脖子、肩膀與鈴鐺活動空間、鼻燈及喇叭走線。','Maple. Check neck and shoulder travel, bell clearance and wiring for the nose light and speaker.') :
       c.holiday ? t('星星棒揮動及嘴型為示意。未計入肩、嘴機構和道具空間。請工廠核對公版機芯。','Arm and jaw motion are visual only. Check accessory travel and stock mechanisms with the supplier.') : t('剛體搖擺','Rigid rocking'),
       t('每側預留 5 mm。剛體模擬未計入填棉、變形、配線、支架與扭力。','5 mm clearance on each face. The rigid model excludes stuffing, deformation, wiring, mounts and torque.'),
       t('請用餘布試縫，裝入等尺寸模型，手動測試全擺幅，再確認正式打樣。','Sew a scrap mockup. Fit a dummy housing and check full travel by hand before sampling.')
@@ -282,9 +288,11 @@
     put('manual',manual ? t('完成描邊','Finish trace') : t('手動描邊','Trace by hand'));
     $('manual').disabled = manual && points.length<3;
     $('threshold').disabled = $('smooth').disabled = manual;
+    $('maple').setAttribute('aria-pressed',String(sample==='maple'));
     $('example').setAttribute('aria-pressed',String(sample==='santa'));
     $('pip').setAttribute('aria-pressed',String(sample==='pip'));
-    $('wave-label').hidden = sample!=='santa';
+    $('wave-label').hidden = sample!=='santa' && sample!=='maple';
+    put('arm-text',sample==='maple' ? t('搖鈴','Bells') : t('揮手','Wave'));
     describeSound();
     put('meta',(sample==='pip' ? 'Pip · ' : '')+src.width+' × '+src.height);
     put('instructions',manual ? t('沿外緣依序點出至少 3 點。完成時會自動封閉。','Tap 3+ points around the edge. Finish to close the path.')+' ('+points.length+'/600)' :
@@ -306,7 +314,7 @@
         pattern = PlushPattern.build({...data,outline:points});
         config = {...data,texture:src,outline:points,pivotX:data.pivotX/100,pivotY:data.pivotY/100,
           overlay:$('overlay').checked,lang:language,
-          holiday:sample==='santa',wave:$('wave').checked,lights:$('lights').checked,energy:0};
+          holiday:sample==='santa'||sample==='maple',maple:sample==='maple',wave:$('wave').checked,lights:$('lights').checked,energy:0};
         fit = PlushMotion.fit(config);
       } catch (e) {
         msg = errorText(e.message);
@@ -339,6 +347,7 @@
         div.append(title,label); $('report').append(div);
       }
     }
+    if (pattern && sample==='maple') put('advice',t('此紙樣只含整體外輪廓。鹿角、圍巾和可動手臂須另行打版。','Outline only. Make separate patterns for antlers, scarf and moving arms.')+' '+adviceText());
     if (pattern && sample==='santa') put('advice',t('這是整體輪廓紙樣。手臂、五官與星星棒須另打版。','Outline only. Make separate patterns for arms, features and wands.')+' '+adviceText());
     show(panel);
   }
@@ -387,15 +396,17 @@
   function soundLabel() {
     return !$('sound').checked ? t('靜音','Muted') :
       customAudio ? t('自選音檔','Custom clip')+' · '+num(customAudio.duration)+' s' :
-        t('笑聲、鈴鐺與彈簧音效','Chuckle, sleigh bells & spring effects');
+        t('原創聖誕曲《Juniper Lights》','Original Christmas music · Juniper Lights');
   }
   function describeSound() {
     $('factory-audio').hidden = !customAudio;
     $('sound-note').classList.remove('error');
     put('sound-note',soundLabel()+' · '+t('試玩或錄影時播放。可換成自己的音檔，取前 6 秒。','Plays on Try Me or record. Use up to 6 s of your own audio.'));
-    put('animation-note',sample==='santa' ?
+    put('animation-note',sample==='maple' ?
+      t('預覽中的機芯帶動身體擺動。搖鈴、點頭和鼻燈為展示效果，請另確認傳動與配線。','The cutaway shows the sway drive. Bell and head linkages and nose wiring require separate checks.') :
+      sample==='santa' ?
       t('雙手與嘴型為展示動作。右圖只示意身體擺動，轉軸滑桿用於檢查機芯位置。','Arms and jaw are illustrative. The mechanism drives the torso. Pivot controls check housing placement.') :
-      t('照片與 Pip 以整體搖擺展示，聖誕老人範例另有關節動作。','Pip and photos rock as a single piece. Try Santa for articulated motion.'));
+      t('照片與 Pip 以整體搖擺展示。麋鹿和聖誕老人另有關節動作。','Pip and photos rock as a single piece. Try Maple or Santa for jointed motion.'));
   }
   async function context() {
     if (!soundContext) soundContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -427,6 +438,10 @@
   };
   function paint() {
     if (!$('closeup').checked) return PlushMotion.draw(stage,config,seconds);
+    if (config.maple) {
+      Maple.scene(stage,0,0,1200,660,seconds,PlushMotion.kinematics(config,seconds),config,true);
+      return;
+    }
     PlushMotion.draw(mixCtx,config,seconds);
     // A separate product-only camera for sending a clip to a buyer.
     stage.fillStyle='#f8f6ef'; stage.fillRect(0,0,1200,660);
@@ -453,7 +468,7 @@
     if(playing || recording) raf=requestAnimationFrame(frame);
   }
   function updatePlayer() {
-    put('play',playing ? t('暫停','Pause') : t('播放','Play'));
+    put('play',playing ? t('暫停動作','Pause motion') : t('只看動作','Motion only'));
     if(!recording) put('try',t('按我試玩 · 6 秒','Try Me · 6 s'));
     $('try').setAttribute('aria-pressed',String(!!recording));
     cancelAnimationFrame(raf);
@@ -492,7 +507,7 @@
     const blob=new Blob(s.chunks,{type});
     movieURL=URL.createObjectURL(blob);
     $('video-link').href=movieURL;
-    $('video-link').download='HOVLEM-'+(config.holiday?'Santa':'plush')+'-'+config.height+'mm.'+ext;
+    $('video-link').download='HOVLEM-'+(config.maple?'Maple':config.holiday?'Santa':'plush')+'-'+config.height+'mm.'+ext;
     $('replay').src=movieURL;
     $('replay').hidden=false;
     $('download-video').hidden=false;
@@ -576,5 +591,15 @@
   }
   $('try').onclick=()=>recording?stop(true):start(false);
   $('record').onclick=()=>start(true);
-  example();
+  Maple.ready.then(() => {
+    $('workspace').inert=false;
+    $('loading').hidden=true;
+    example();
+  }).catch(()=>{
+    $('workspace').inert=false;
+    $('loading').hidden=true;
+    $('maple').disabled=true;
+    example('santa');
+    put('trace-note',t('麋鹿圖片未載入，請重新整理。','Reindeer image unavailable. Please reload.'));
+  });
 })();

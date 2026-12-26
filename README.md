@@ -2,18 +2,18 @@
 
 [**Open the demo**](https://jeffery60201-sys.github.io/hovlem-plush-lab/) · [Download source ZIP](https://github.com/jeffery60201-sys/hovlem-plush-lab/archive/refs/heads/main.zip)
 
-**v0.1.0** · [繁體中文](README.zh-TW.md) · [MIT license](LICENSE)
+**v0.2.0** · [繁體中文](README.zh-TW.md) · [MIT license](LICENSE)
 
 Try an animated Christmas plush, then use one front view to draft a full-size test pattern and estimate space for a drive unit. Share a short clip with a sample maker to discuss which movements an existing mechanism can deliver.
 
-## Try Christmas Santa
+## Meet Maple the reindeer
 
 Extract the source ZIP and open **index.html** in a modern browser. Keep its CSS and JavaScript files together. No installation, account, API key or internet connection is required for local use.
 
-1. The default **Christmas Santa** is an original animated design. Select **Try Me · 6 s**. Santa sways with the crank, waves a glowing star wand in each hand and opens his mouth in response to sound. Toggle sound and lights to compare the effects.
-2. The built-in toy sounds are synthesized in time with the motion. Listen for Santa's chuckle, sleigh bells and a springy bounce. You can also choose a local audio file you have permission to use. The app plays the first six seconds once, or the entire clip once if shorter. Record with sound enabled to include that audio. Turn sound off for a silent clip. The app does not extract audio from YouTube.
+1. Press **Try Me · 6 s** to hear *Juniper Lights*, an original Christmas instrumental. Maple nods, shakes two gold bells and lights up at the nose. Select **Product view** for a full-frame holiday scene, or compare the toy and drive side by side.
+2. The browser synthesizes the 120 BPM arrangement of celesta, glockenspiel, plucked strings, bass and sleigh bells locally. Bell accents follow the crank speed. You can also choose a local audio file you have permission to use. The app plays the first six seconds once, or the entire clip once if shorter. Record with sound enabled to include that audio. Turn sound off for a silent clip. The app does not extract audio from YouTube.
 3. Adjust the rocking angle and crank speed. Select **Record 6 s**, review the clip in the browser and choose **Download video**. Recording requires compatible canvas capture and MediaRecorder support. You can still preview the motion without recording.
-4. Switch to **Pip** or load a front-view image. Both rock as a single rigid shape with optional sound and light effects. Santa's arm and mouth movements are specific to the original demo. The tool does not infer a skeleton or animate lips in an uploaded image.
+4. Switch to **Pip** or load a front-view image. Both rock as a single rigid shape with optional sound and light effects. Maple has jointed arms and a nodding head. Santa retains his waving arms and moving jaw. The tool does not infer a skeleton or animate lips in an uploaded image.
 
 ## Check the shape with Pip
 
@@ -46,7 +46,7 @@ Join strip ends at matching **J** codes to make a ring. Match the blue dots on b
 
 ## What the motion estimate covers
 
-The fit calculation treats the outline as a rigid silhouette rotating about a fixed pivot, including when Santa’s arms move in the preview. A crank pin driving a slotted rocker illustrates the movement. The cutaway is schematic. The angle is the peak displacement to either side and RPM describes the crank speed.
+The fit calculation treats the outline as a rigid silhouette rotating about a fixed pivot, including when Maple and Santa move their arms. A crank pin driving a slotted rocker illustrates the movement. The cutaway is schematic. The angle is the peak displacement to either side and RPM describes the crank speed.
 
 The fit check centers the drive rectangle on the pivot, allows **5 mm per side** and checks the swept outline with an extra allowance between sampled angles. Depth must be at least the housing depth plus **10 mm**. These are layout assumptions. A passing result does not establish space for wiring, fasteners, seams or stuffing. The preview does not model torque, loading, fabric stretch or deformation.
 
@@ -62,7 +62,7 @@ Send the six-second clip, the target size and the housing dimensions. Ask for a 
 
 - Which stock mechanism can sway the body and lift both arms? Can you show its speed, travel and housing dimensions in a short video?
 - Can one push button trigger the movement, lights and six-second audio together? What speaker and sound board fit inside the body?
-- Can you quote one working sample with sway and sound, then price the moving arms, illuminated wands and mouth separately? Include sample lead time, recording fees and any new tooling.
+- Can you quote one working sample with sway and sound, then price the head movement, bells, nose light and waving arms separately? Include sample lead time, recording fees and any new tooling.
 
 ## Privacy and development
 
@@ -76,5 +76,7 @@ node bundle.js
 ```
 
 The build creates **dist/HOVLEM-Plush-Lab.html**. Open that single file locally. The core modules handle [tracing](contour.js), [pattern geometry](pattern.js) and [motion](motion.js).
+
+The [Maple artwork](maple-art.js) was generated with OpenAI ImageGen. It is stored as an inline transparent PNG to support offline use. [Maple's renderer](maple.js) assembles four separate plush parts. Pattern tracing uses only the resting front view. The [original score](sound.js) needs no external recording or streaming service.
 
 Contributions are welcome in English or Traditional Chinese. Reproduce issues with Pip or your own synthetic outline, describe the expected dimensions and include browser details. Add a regression test for geometry changes and check both the source and standalone builds. Keep real client designs and confidential factory information out of issues and commits.

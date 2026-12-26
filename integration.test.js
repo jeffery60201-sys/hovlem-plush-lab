@@ -50,7 +50,7 @@ test('offline build embeds the real stylesheet and scripts with matching CSP has
   // Isolate the test build so it never overwrites a local release artifact.
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'plush-bundle-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const scripts = ['contour.js', 'pattern.js', 'motion.js', 'sample.js', 'holiday.js', 'sound.js', 'app.js'];
+  const scripts = ['contour.js', 'pattern.js', 'motion.js', 'sample.js', 'holiday.js', 'maple-art.js', 'maple.js', 'sound.js', 'app.js'];
   const source = name => fs.readFileSync(path.join(__dirname, name), 'utf8').replace(/\r\n?/g, '\n');
   for (const name of ['index.html', 'style.css', ...scripts]) {
     fs.copyFileSync(path.join(__dirname, name), path.join(root, name));

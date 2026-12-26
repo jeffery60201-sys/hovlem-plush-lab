@@ -145,7 +145,7 @@
     C.fillStyle='#f8f6ef'; C.fillRect(0,0,1200,660);
     box(619,16,565,628,24,'#e9eee7');
     label('01',32,46,16,orange,750);
-    label(c.holiday ? tr('Christmas Santa','聖誕老人') : tr('Plush in motion','玩偶動態'),72,46,23,dark,700);
+    label(c.maple ? tr('Maple the reindeer','聖誕麋鹿 Maple') : c.holiday ? tr('Christmas Santa','聖誕老人') : tr('Plush in motion','玩偶動態'),72,46,23,dark,700);
     label('02',647,46,16,orange,750);
     label(tr('Drive cutaway','傳動機構剖視'),688,46,23,dark,700);
     label(tr('Schematic','機構示意'),1155,46,15,muted,500,'right');
@@ -188,15 +188,20 @@
       }
       const {g,shape,scale,depth,x,y,check}=mesh;
       if (c.holiday) {
+        if (c.maple) {
+          Maple.scene(C,16,86,586,480,seconds,k,c);
+        } else {
         C.save();
         C.beginPath(); C.rect(12,80,592,491); C.clip();
         floorShadow(308,540,171,17);
         C.translate(305-360*.59,85); C.scale(.59,.59);
         HolidayToy.draw(C, seconds, k.rotation, c.energy||0, c.lights, c.wave, c.rpm);
         C.restore();
+        }
         if (c.overlay) {
-          const px=305+(g.px-360)*.59, py=85+g.py*.59;
-          const w=c.motorW*g.unit*.59,h=c.motorH*g.unit*.59,pad=margin*g.unit*.59;
+          const factor=c.maple?480/844:.59;
+          const px=(c.maple?309:305)+(g.px-360)*factor, py=(c.maple?81.2:85)+g.py*factor;
+          const w=c.motorW*g.unit*factor,h=c.motorH*g.unit*factor,pad=margin*g.unit*factor;
           C.setLineDash([4,4]);
           box(px-w/2-pad,py-h/2-pad,w+2*pad,h+2*pad,4,null,'#fff',2);
           C.setLineDash([]);

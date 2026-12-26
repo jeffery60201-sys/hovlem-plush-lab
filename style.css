@@ -109,11 +109,11 @@ footer span {max-width:800px}
 }
 
 #try {background:#ba3e29;color:white;border-color:#a53824;border-radius:30px;box-shadow:0 2px 0 #772418;padding:7px 17px}
-#try::before {content:"▶";font-size:11px;margin-right:3px}
+#try::before {content:"♫";font-size:17px;line-height:1;margin-right:3px}
 #try:hover {background:#a82d20}
 #try[aria-pressed=true] {background:#183e34;border-color:#183e34;box-shadow:none}
 #try[aria-pressed=true]::before {content:"■"}
-#example[aria-pressed=true],#pip[aria-pressed=true] {border-color:#1f5748;background:#e9f1e9}
+#maple[aria-pressed=true],#example[aria-pressed=true],#pip[aria-pressed=true] {border-color:#1f5748;background:#e9f1e9}
 .effects {padding:11px 20px 14px;border-top:1px solid var(--line)}
 .effects .row {gap:8px 18px}
 .effects .sub {margin-top:4px}
@@ -147,4 +147,20 @@ footer span {max-width:800px}
  .top #try {font-size:12px}
  .control button {min-height:34px}
  .control .row {gap:4px}
+}
+
+#loading {padding:6rem 1rem;color:#174739;text-align:center}
+#maple[aria-pressed=true] {color:white;background:#1c5749;border-color:#1c5749}
+#try {background:#ad302c;min-height:40px;padding-inline:19px}
+#sound-note {color:#1b6452;font-size:14px;font-weight:600}
+#screen {position:relative}
+@media(max-width:590px){
+ .intro .row {display:grid;grid-template-columns:auto auto auto 1fr;width:100%;gap:5px}
+ .intro button {font-size:12px;min-height:36px;padding-inline:6px}
+ #record {font-size:12px}
+ .top #try::before {font-size:14px}
+}
+@media(max-width:400px) {
+ .intro .row {grid-template-columns:auto auto auto}
+ .intro #choose {grid-column:1/-1}
 }
