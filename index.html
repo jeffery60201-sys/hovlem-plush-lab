@@ -28,7 +28,7 @@ SOFTWARE.
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: blob:; media-src blob:; form-action 'none'; base-uri 'none'">
   <title>HOVLEM · Plush Lab</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=101">
 </head>
 <body>
   <header><div class="bar shell">
@@ -42,9 +42,9 @@ SOFTWARE.
     <noscript>JavaScript is required. 請啟用 JavaScript。</noscript>
     <div class="intro">
       <div><h1 data-en="Plush pattern & motion studio">絨毛玩偶打版與機芯模擬</h1>
-        <p data-en="Start with a front view. Trace the silhouette, test a mechanism and export a first pattern.">從一張正面圖開始，確認輪廓、試放機芯，再匯出試作紙樣。</p>
+        <p data-en="Press Try Me to hear the holiday toy. Import a front view to create your own first pattern.">按下「試玩」聽聲音、看動作。換上自己的正面圖，就能試算裁片和機芯空間。</p>
       </div>
-      <div class="row"><button id="example" data-en="Reset example">還原範例</button>
+      <div class="row"><button id="example" data-en="Christmas Santa">聖誕老人</button><button id="pip">Pip</button>
         <button id="choose" class="primary" data-en="Import image">匯入玩偶圖片</button>
         <input type="file" id="file" hidden accept="image/jpeg,image/png,image/webp">
       </div>
@@ -72,7 +72,7 @@ SOFTWARE.
         <section class="card studio">
           <div class="spread top">
             <nav><button id="to-motion" data-en="Motion preview">機芯模擬</button><button id="to-pattern" data-en="Sewing pattern">裁片圖</button></nav>
-            <span id="indicator"></span>
+            <div class="row"><span id="indicator"></span><button id="try" data-en="Try Me · 6 s">按我試玩 · 6 秒</button></div>
           </div>
           <p id="error" role="alert" hidden></p>
           <div id="motion">
@@ -80,12 +80,25 @@ SOFTWARE.
             <div class="spread control">
               <div class="row">
                 <button id="play"></button>
-                <label class="tick"><input id="overlay" type="checkbox" checked><span data-en="Show motor box">顯示機芯位置</span></label>
+                <label class="tick"><input id="overlay" type="checkbox"><span data-en="Motor box">機芯位置</span></label>
+                <label class="tick"><input id="closeup" type="checkbox"><span data-en="Product view">商品特寫</span></label>
               </div>
               <button id="record" class="primary" data-en="Record 6 s">錄製 6 秒影片</button>
             </div>
+            <div class="effects">
+              <div class="row">
+                <label class="tick"><input id="sound" type="checkbox" checked><span data-en="Sound">聲音</span></label>
+                <label class="tick"><input id="lights" type="checkbox" checked><span data-en="Lights">燈光</span></label>
+                <label class="tick" id="wave-label"><input id="wave" type="checkbox" checked><span data-en="Wave">揮手</span></label>
+                <button id="audio-choose" data-en="Import audio">匯入音檔</button>
+                <button id="factory-audio" hidden data-en="Reset sound">恢復音效</button>
+                <input type="file" id="audio-file" accept="audio/*" hidden>
+              </div>
+              <p id="sound-note" class="sub" role="status"></p>
+              <p class="sub" id="animation-note"></p>
+            </div>
             <p id="video-note" class="sub" role="status"></p>
-            <div class="row" id="download-video" hidden><a id="video-link" download data-en="Download video">下載影片</a><span id="video-info"></span></div>
+            <div class="row" id="download-video" hidden><a id="video-link" download data-en="Download video">下載影片</a><span id="video-info"></span><video id="replay" controls playsinline hidden></video></div>
           </div>
           <div id="pattern" hidden>
             <div id="paper"><img id="sheet" alt="Front, mirrored back and side panels"></div>
@@ -121,10 +134,12 @@ SOFTWARE.
       <span data-en="Prototype only. A single view cannot recover hidden panels or a complete 3D toy. Test in scrap fabric before tooling.">本工具以正面輪廓、鏡像背片及等寬側圍試作，無法從單張圖還原完整立體版型。開模前請先以便宜布料試縫。</span>
     </footer>
   </main>
-  <script src="contour.js"></script>
-  <script src="pattern.js"></script>
-  <script src="motion.js"></script>
-  <script src="sample.js"></script>
-  <script src="app.js"></script>
+  <script src="contour.js?v=101"></script>
+  <script src="pattern.js?v=101"></script>
+  <script src="motion.js?v=101"></script>
+  <script src="sample.js?v=101"></script>
+  <script src="holiday.js?v=101"></script>
+  <script src="sound.js?v=101"></script>
+  <script src="app.js?v=101"></script>
 </body>
 </html>

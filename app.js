@@ -13,10 +13,14 @@
   const src = document.createElement('canvas');
   const pixels = src.getContext('2d',{willReadFrequently:true});
   let points = [], manual = false, drag = null, history = [], warning = '', traceError = '';
-  let sample = true, sourceVersion = 0, pixelData, drawMap, deferred;
+  let sample = 'santa', sourceVersion = 0, pixelData, drawMap, deferred;
   let panel = 'motion', zoom = 100, sheetURL, movieURL, pattern, fit, config;
   let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let seconds = 0, previous = 0, recording = null, raf = 0;
+  let soundContext, customAudio, audioVersion = 0, busy = false;
+  const mixer = document.createElement('canvas');
+  mixer.width=1200; mixer.height=660;
+  const mixCtx = mixer.getContext('2d');
   const supported = typeof MediaRecorder !== 'undefined' && !!preview.captureStream;
   const fields = [
     ['trace-controls','threshold','背景色容差','Background tolerance',0,150,38,''],
@@ -112,15 +116,21 @@
     history = []; drag = null; seconds = 0;
     zoomTo(100); captions(); autoTrace(false);
   }
-  function example() {
+  function example(kind='santa') {
     ++sourceVersion;
     for (const f of fields) $(f[1]).value = f[6];
-    drawPip(src);
-    prepare(true);
+    if (kind==='santa') {
+      HolidayToy.front(src);
+      $('pivotY').value=73;
+      $('angle').value=9;
+    } else drawPip(src);
+    $('overlay').checked=false;
+    $('closeup').checked=false;
+    prepare(kind);
     show('motion');
   }
   async function loadFile(file) {
-    if (!file || recording) return;
+    if (!file || recording || busy) return;
     const version = ++sourceVersion;
     let url;
     try {
@@ -128,7 +138,7 @@
       const img = new Image();
       img.src = url = URL.createObjectURL(file);
       await img.decode();
-      if (version!==sourceVersion || recording) return;
+      if (version!==sourceVersion || recording || busy) return;
       const w = img.naturalWidth, h = img.naturalHeight;
       const scale = Math.min(900/w,900/h,1);
       if (Math.min(w,h)*scale<4 || w*h>64000000) throw Error();
@@ -143,7 +153,8 @@
   }
   $('choose').onclick = () => $('file').click();
   $('file').onchange = e => {loadFile(e.target.files[0]); e.target.value='';};
-  $('example').onclick = example;
+  $('example').onclick = () => example();
+  $('pip').onclick = () => example('pip');
   $('drop').ondragover = e => {e.preventDefault(); $('drop').classList.add('active');};
   $('drop').ondragleave = () => $('drop').classList.remove('active');
   $('drop').ondrop = e => {e.preventDefault(); $('drop').ondragleave(); loadFile(e.dataTransfer.files[0]);};
@@ -172,7 +183,7 @@
     ];
   }
   trace.onpointerdown = e => {
-    if (recording || drag || e.button!==0) return;
+    if (recording || busy || drag || e.button!==0) return;
     const p = position(e);
     if (manual) {
       if (points.length<600) {remember(); points.push(p); render();}
@@ -246,6 +257,9 @@
       t('轉軸（距左 / 距頂）','Pivot (left / top)')+'   '+num(100*c.pivotX)+'% / '+num(100*c.pivotY)+'%',
       t('偏心曲柄與槽桿','Crank and slotted rocker')+'   ±'+c.angle+'°   '+c.rpm+' rpm',
       fitText(),
+      t('展示週期 6 秒，按鍵觸發','Push-button show, 6 seconds'),
+      t('聲音','Audio')+'   '+soundLabel()+'   LED '+(c.lights ? 'ON' : 'OFF'),
+      c.holiday ? t('星星棒揮動及嘴型為示意。未計入肩、嘴機構和道具空間。請工廠核對公版機芯。','Arm and jaw motion are visual only. Check accessory travel and stock mechanisms with the supplier.') : t('剛體搖擺','Rigid rocking'),
       t('每側預留 5 mm。剛體模擬未計入填棉、變形、配線、支架與扭力。','5 mm clearance on each face. The rigid model excludes stuffing, deformation, wiring, mounts and torque.'),
       t('請用餘布試縫，裝入等尺寸模型，手動測試全擺幅，再確認正式打樣。','Sew a scrap mockup. Fit a dummy housing and check full travel by hand before sampling.')
     ].join('\r\n');
@@ -255,6 +269,9 @@
     movieURL = null;
     $('video-link').removeAttribute('href');
     $('download-video').hidden = true;
+    $('replay').pause();
+    $('replay').removeAttribute('src');
+    $('replay').hidden=true;
     put('video-note',supported ? '' : t('目前瀏覽器無法錄影，可改用桌面版 Chrome 或 Edge。','Recording unavailable. Try desktop Chrome or Edge.'));
   }
   function render() {
@@ -265,7 +282,11 @@
     put('manual',manual ? t('完成描邊','Finish trace') : t('手動描邊','Trace by hand'));
     $('manual').disabled = manual && points.length<3;
     $('threshold').disabled = $('smooth').disabled = manual;
-    put('meta',(sample ? 'Pip · ' : '')+src.width+' × '+src.height);
+    $('example').setAttribute('aria-pressed',String(sample==='santa'));
+    $('pip').setAttribute('aria-pressed',String(sample==='pip'));
+    $('wave-label').hidden = sample!=='santa';
+    describeSound();
+    put('meta',(sample==='pip' ? 'Pip · ' : '')+src.width+' × '+src.height);
     put('instructions',manual ? t('沿外緣依序點出至少 3 點。完成時會自動封閉。','Tap 3+ points around the edge. Finish to close the path.')+' ('+points.length+'/600)' :
       t('拖曳輪廓就能微調。調整容差或平滑程度會重新描圖。','Drag the edge to adjust. Changing tolerance or smoothing retraces it.'));
     put('trace-note',warning ? t('請檢查邊緣是否完整。系統僅保留最大相連主體。',warning) : '');
@@ -284,7 +305,8 @@
       try {
         pattern = PlushPattern.build({...data,outline:points});
         config = {...data,texture:src,outline:points,pivotX:data.pivotX/100,pivotY:data.pivotY/100,
-          overlay:$('overlay').checked,lang:language};
+          overlay:$('overlay').checked,lang:language,
+          holiday:sample==='santa',wave:$('wave').checked,lights:$('lights').checked,energy:0};
         fit = PlushMotion.fit(config);
       } catch (e) {
         msg = errorText(e.message);
@@ -294,6 +316,7 @@
     $('error').hidden = !msg;
     put('error',msg);
     for (const id of ['svg','export-top','dxf','spec','play','zoom-in','zoom-out']) $(id).disabled = !pattern;
+    $('try').disabled = !pattern;
     $('record').disabled = !pattern || !supported;
     $('report').replaceChildren();
     $('fit').hidden = !fit;
@@ -316,6 +339,7 @@
         div.append(title,label); $('report').append(div);
       }
     }
+    if (pattern && sample==='santa') put('advice',t('這是整體輪廓紙樣。手臂、五官與星星棒須另打版。','Outline only. Make separate patterns for arms, features and wands.')+' '+adviceText());
     show(panel);
   }
   function zoomTo(value) {
@@ -329,6 +353,7 @@
   $('zoom-out').onclick = () => zoomTo(zoom-50);
   function show(which) {
     panel = which;
+    $('try').hidden = which!=='motion';
     for (const id of ['pattern','motion']) {
       $(id).hidden = panel!==id || !config;
       $('to-'+id).setAttribute('aria-pressed',String(panel===id));
@@ -339,7 +364,7 @@
   }
   $('to-motion').onclick = () => show('motion');
   $('to-pattern').onclick = () => show('pattern');
-  $('overlay').onchange = render;
+  for(const id of ['overlay','sound','wave','lights','closeup']) $(id).onchange = render;
   $('lang').onclick = () => {
     language = t('en','zh');
     document.documentElement.lang = t('zh-Hant','en');
@@ -358,70 +383,198 @@
   $('dxf').onclick = () => save('stitch.dxf',pattern.dxf,'application/dxf');
   $('spec').onclick = () => save('spec.txt','\uFEFF'+summary(),'text/plain;charset=utf-8');
 
+
+  function soundLabel() {
+    return !$('sound').checked ? t('靜音','Muted') :
+      customAudio ? t('自選音檔','Custom clip')+' · '+num(customAudio.duration)+' s' :
+        t('笑聲、鈴鐺與彈簧音效','Chuckle, sleigh bells & spring effects');
+  }
+  function describeSound() {
+    $('factory-audio').hidden = !customAudio;
+    $('sound-note').classList.remove('error');
+    put('sound-note',soundLabel()+' · '+t('試玩或錄影時播放。可換成自己的音檔，取前 6 秒。','Plays on Try Me or record. Use up to 6 s of your own audio.'));
+    put('animation-note',sample==='santa' ?
+      t('雙手與嘴型為展示動作。右圖只示意身體擺動，轉軸滑桿用於檢查機芯位置。','Arms and jaw are illustrative. The mechanism drives the torso. Pivot controls check housing placement.') :
+      t('照片與 Pip 以整體搖擺展示，聖誕老人範例另有關節動作。','Pip and photos rock as a single piece. Try Santa for articulated motion.'));
+  }
+  async function context() {
+    if (!soundContext) soundContext = new (window.AudioContext || window.webkitAudioContext)();
+    if (soundContext.state!=='running') await soundContext.resume();
+    return soundContext;
+  }
+  $('audio-choose').onclick = ()=>$('audio-file').click();
+  $('factory-audio').onclick = () => {++audioVersion; customAudio=null; $('sound').checked=true; render();};
+  $('audio-file').onchange = async e=>{
+    const file=e.target.files[0], tag=++audioVersion;
+    e.target.value='';
+    if (!file || busy) return;
+    try {
+      if (file.size>12*1024*1024) throw Error();
+      put('sound-note',t('正在本機讀取音檔…','Reading audio locally…'));
+      const ctx=await context();
+      const decoded=await ctx.decodeAudioData(await file.arrayBuffer());
+      if (tag!==audioVersion || busy) return;
+      const cut=ctx.createBuffer(Math.min(2,decoded.numberOfChannels),Math.min(decoded.length,decoded.sampleRate*6),decoded.sampleRate);
+      for(let k=0;k<cut.numberOfChannels;k++) cut.copyToChannel(decoded.getChannelData(k).subarray(0,cut.length),k);
+      customAudio=cut;
+      $('sound').checked=true;
+      render();
+    } catch {
+      if (tag!==audioVersion) return;
+      put('sound-note',t('音檔未變更。請使用瀏覽器可播放、12 MB 以內的錄音。','Audio unchanged. Choose a compatible recording under 12 MB.'));
+      $('sound-note').classList.add('error');
+    }
+  };
+  function paint() {
+    if (!$('closeup').checked) return PlushMotion.draw(stage,config,seconds);
+    PlushMotion.draw(mixCtx,config,seconds);
+    // A separate product-only camera for sending a clip to a buyer.
+    stage.fillStyle='#f8f6ef'; stage.fillRect(0,0,1200,660);
+    stage.drawImage(mixer,8,81,602,490,195,0,810,660);
+    stage.fillStyle='#235042';
+    stage.font='bold 22px "Segoe UI", sans-serif';
+    stage.fillText('HOVLEM',38,54);
+    stage.fillStyle='#a63a27';
+    stage.font='bold 18px "Segoe UI", sans-serif';
+    stage.fillText('TRY ME',1088,54);
+  }
   function frame(now) {
     if (!config || panel!=='motion') return;
     if (recording) {
-      seconds = Math.min(6,(now-recording.start)/1000);
-      put('video-note',t('錄製中，請保持分頁開啟 ','Recording. Stay on this tab ')+Math.max(0,6-Math.floor(seconds))+' s');
-    } else if (previous) seconds += (now-previous)/1000;
-    previous = now;
-    PlushMotion.draw(stage,config,seconds);
-    if (playing || recording) raf = requestAnimationFrame(frame);
+      const s=recording;
+      seconds=Math.min(6,Math.max(0,s.audio ? s.audio.currentTime-s.origin : (now-s.start)/1000));
+      config.energy=s.envelope ? s.envelope(seconds) : 0;
+      const left=Math.ceil(6-seconds);
+      put('try',t('停止','Stop')+' · '+left+' s');
+      put('video-note',(s.video?t('錄製中，請保持本頁開啟','Recording. Stay on this tab'):t('試玩中','Playing'))+' · '+left+' s');
+    } else if(previous) seconds+=(now-previous)/1000;
+    previous=now;
+    paint();
+    if(playing || recording) raf=requestAnimationFrame(frame);
   }
   function updatePlayer() {
     put('play',playing ? t('暫停','Pause') : t('播放','Play'));
+    if(!recording) put('try',t('按我試玩 · 6 秒','Try Me · 6 s'));
+    $('try').setAttribute('aria-pressed',String(!!recording));
     cancelAnimationFrame(raf);
-    previous = 0;
-    if (config && panel==='motion') frame(performance.now());
+    previous=0;
+    if(config && panel==='motion') frame(performance.now());
   }
-  $('play').onclick = () => {playing = !playing; updatePlayer();};
+  $('play').onclick=()=>{playing=!playing;updatePlayer();};
+  function release(s) {
+    if(s!==recording) return;
+    clearTimeout(s.timer);
+    if(s.source) {
+      try {s.source.stop();} catch {}
+      s.source.disconnect();
+      s.gain.disconnect();
+    }
+    if(s.stream) s.stream.getTracks().forEach(track=>track.stop());
+    recording=null;
+    busy=false;
+    for(const el of s.enabled) el.disabled=false;
+    config.energy=0; seconds=0; playing=false;
+    updatePlayer();
+  }
+  function finish(s) {
+    if(s!==recording) return;
+    release(s);
+    if(s.failed || (s.video&&!s.chunks.length)) {
+      put('video-note',t('錄影未完成。請保持本頁可見，或改用桌面版 Chrome。','Recording interrupted. Keep this tab visible or try desktop Chrome.'));
+      return;
+    }
+    if(!s.video) {
+      put('video-note',t('按「試玩」再播一次，或按「錄製」製作影片。','Try again or record a clip.'));
+      return;
+    }
+    const type=s.rec.mimeType||s.chunks[0].type||'video/webm';
+    const ext=type.includes('mp4')?'mp4':'webm';
+    const blob=new Blob(s.chunks,{type});
+    movieURL=URL.createObjectURL(blob);
+    $('video-link').href=movieURL;
+    $('video-link').download='HOVLEM-'+(config.holiday?'Santa':'plush')+'-'+config.height+'mm.'+ext;
+    $('replay').src=movieURL;
+    $('replay').hidden=false;
+    $('download-video').hidden=false;
+    put('video-info',ext.toUpperCase()+' · '+(s.audio?t('含聲音','Sound'):t('無聲','Silent'))+' · '+Math.ceil(blob.size/1024)+' KB');
+    put('video-note',t('影片已備妥，變更設定前請先下載。','Ready. Download before changing settings.'));
+  }
+  function stop(cancel) {
+    const s=recording;
+    if(!s) return;
+    if(cancel && s.video) s.failed=true;
+    clearTimeout(s.timer);
+    if(s.rec && s.rec.state==='recording') s.rec.stop();
+    else if(!s.rec) finish(s);
+  }
   document.addEventListener('visibilitychange',()=>{
-    previous = 0;
-    if (document.hidden && recording) {
-      recording.failed = true;
-      if (recording.rec.state==='recording') recording.rec.stop();
-    }
+    previous=0;
+    if(document.hidden && recording) stop(true);
   });
-  $('record').onclick = () => {
-    if (!supported || recording || !config) return;
-    clearMovie();
-    const chunks = [];
-    let stream, timer, rec;
-    const enabled = Array.from(document.querySelectorAll('input:enabled,button:enabled'));
-    function finish(ok) {
-      clearTimeout(timer);
-      if (stream) stream.getTracks().forEach(track=>track.stop());
-      recording = null;
-      for (const el of enabled) el.disabled = false;
-      updatePlayer();
-      if (!ok || !chunks.length) {
-        put('video-note',t('錄影中斷。請保持此頁可見，或改用桌面版 Chrome 再試一次。','Recording interrupted. Keep this tab visible or try desktop Chrome.'));
-        return;
-      }
-      const type = rec.mimeType || chunks[0].type || 'video/webm';
-      const ext = type.includes('mp4') ? 'mp4' : 'webm';
-      const blob = new Blob(chunks,{type});
-      movieURL = URL.createObjectURL(blob);
-      $('video-link').href = movieURL;
-      $('video-link').download = 'HOVLEM-motion-'+config.height+'mm.'+ext;
-      $('download-video').hidden = false;
-      put('video-info',ext.toUpperCase()+' · '+Math.ceil(blob.size/1024)+' KB');
-      put('video-note',t('影片已備妥，變更設定前請先下載。','Video ready. Download before changing settings.'));
-    }
+  async function start(video) {
+    if(busy || !config || drag || (video && !supported)) return;
+    busy=true;
+    if(video) clearMovie();
+    $('replay').pause();
+    clearTimeout(deferred);
+    ++audioVersion;
+    const enabled=Array.from(document.querySelectorAll('input:enabled,button:enabled'));
+    for(const el of enabled) el.disabled=true;
+    const s={enabled,video,chunks:[],failed:false};
     try {
-      const mimeType = ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4']
-        .find(x=>MediaRecorder.isTypeSupported(x));
-      stream = preview.captureStream(30);
-      rec = new MediaRecorder(stream,mimeType ? {mimeType} : {});
-      recording = {rec,start:performance.now(),failed:false};
-      for (const el of enabled) el.disabled = true;
-      rec.ondataavailable = e => {if (e.data.size) chunks.push(e.data);};
-      rec.onerror = () => {if (recording) recording.failed = true;};
-      rec.onstop = () => finish(recording && !recording.failed);
-      rec.start();
+      if($('sound').checked) {
+        const ctx=s.audio=await context();
+        let buffer=customAudio;
+        if(!buffer) {
+          const pcm=ToyAudio.effects(config.rpm);
+          buffer=ctx.createBuffer(1,pcm.length,ToyAudio.rate);
+          buffer.copyToChannel(pcm,0);
+        }
+        s.envelope=ToyAudio.envelope(buffer);
+        s.source=ctx.createBufferSource();
+        s.source.buffer=buffer;
+        s.gain=ctx.createGain();
+        s.gain.gain.value=.69;
+        s.source.connect(s.gain);
+        s.gain.connect(ctx.destination);
+      }
+      if(video) {
+        s.stream=preview.captureStream(30);
+        if(s.audio) {
+          const out=s.audio.createMediaStreamDestination();
+          s.gain.connect(out);
+          s.stream.addTrack(out.stream.getAudioTracks()[0]);
+          s.out=out;
+        }
+        const mimeType=['video/webm;codecs=vp9'+(s.audio?',opus':''),'video/webm;codecs=vp8'+(s.audio?',opus':''),'video/webm','video/mp4']
+          .find(x=>MediaRecorder.isTypeSupported(x));
+        s.rec=new MediaRecorder(s.stream,mimeType ? {mimeType} : {});
+        s.rec.ondataavailable=e=>{if(e.data.size) s.chunks.push(e.data);};
+        s.rec.onerror=()=>{s.failed=true;};
+        s.rec.onstop=()=>finish(s);
+      }
+      if(document.hidden) throw Error();
+      s.start=performance.now();
+      if(s.audio) {
+        s.origin=s.audio.currentTime;
+        const end=s.origin+s.source.buffer.duration;
+        s.gain.gain.setValueAtTime(.69,Math.max(s.origin,end-.05));
+        s.gain.gain.linearRampToValueAtTime(0,end);
+      }
+      recording=s;
+      $('try').disabled=false;
+      if(s.rec) s.rec.start();
+      if(s.source) s.source.start(s.origin);
       updatePlayer();
-      timer = setTimeout(()=>{if (rec.state==='recording') rec.stop();},6000);
-    } catch {finish(false);}
-  };
+      s.timer=setTimeout(()=>stop(false),6000);
+    } catch {
+      recording=s;
+      if(s.rec && s.rec.state==='recording') {s.rec.onstop=null;s.rec.stop();}
+      release(s);
+      put('video-note',t('無法啟動，請保持分頁可見，或使用桌面版 Chrome 重新試玩。','Could not start. Keep this tab visible or try desktop Chrome.'));
+    }
+  }
+  $('try').onclick=()=>recording?stop(true):start(false);
+  $('record').onclick=()=>start(true);
   example();
 })();

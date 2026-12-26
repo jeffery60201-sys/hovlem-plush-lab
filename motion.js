@@ -145,7 +145,7 @@
     C.fillStyle='#f8f6ef'; C.fillRect(0,0,1200,660);
     box(619,16,565,628,24,'#e9eee7');
     label('01',32,46,16,orange,750);
-    label(tr('Plush in motion','玩偶動態'),72,46,23,dark,700);
+    label(c.holiday ? tr('Christmas Santa','聖誕老人') : tr('Plush in motion','玩偶動態'),72,46,23,dark,700);
     label('02',647,46,16,orange,750);
     label(tr('Drive cutaway','傳動機構剖視'),688,46,23,dark,700);
     label(tr('Schematic','機構示意'),1155,46,15,muted,500,'right');
@@ -187,6 +187,23 @@
         cache.set(c.outline,mesh);
       }
       const {g,shape,scale,depth,x,y,check}=mesh;
+      if (c.holiday) {
+        C.save();
+        C.beginPath(); C.rect(12,80,592,491); C.clip();
+        floorShadow(308,540,171,17);
+        C.translate(305-360*.59,85); C.scale(.59,.59);
+        HolidayToy.draw(C, seconds, k.rotation, c.energy||0, c.lights, c.wave, c.rpm);
+        C.restore();
+        if (c.overlay) {
+          const px=305+(g.px-360)*.59, py=85+g.py*.59;
+          const w=c.motorW*g.unit*.59,h=c.motorH*g.unit*.59,pad=margin*g.unit*.59;
+          C.setLineDash([4,4]);
+          box(px-w/2-pad,py-h/2-pad,w+2*pad,h+2*pad,4,null,'#fff',2);
+          C.setLineDash([]);
+          box(px-w/2,py-h/2,w,h,4,check.fits?'#103c32bd':'#a33928cc','#fff',1.5);
+          circle(px,py,5,orange,'white',2);
+        }
+      } else {
       const mid = (g.left+g.width/2-g.px)*Math.cos(k.rotation) -
         (g.top+g.height/2-g.py)*Math.sin(k.rotation);
       const center = x+mid*scale+depth/2;
@@ -238,6 +255,17 @@
         path([[x,y-16],[x,y+16]],'#fff5e5',1.5);
         circle(x,y,7,orange,'white',2);
         C.restore();
+      }
+      if (c.lights) {
+        for (const side of [-1,1]) {
+          const strength=.55+.30*side*Math.sin(k.phase)+.15*(c.energy||0);
+          const col=side===1?'240,141,27':'25,165,148';
+          C.save(); C.translate(x+side*42,530);
+          const glow=C.createRadialGradient(0,0,2,0,0,38);
+          glow.addColorStop(0,'rgba('+col+','+strength+')'); glow.addColorStop(1,'rgba('+col+',0)');
+          circle(0,0,38,glow); circle(0,0,5,'rgb('+col+')','#ffefcc',1); C.restore();
+        }
+      }
       }
       const size=c.motorW+' × '+c.motorH+' × '+c.motorD+' mm';
       label(c.overlay ? tr('Drive envelope','機芯外框') : tr('Plush height','玩偶高度'),32,600,14,muted);

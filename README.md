@@ -4,17 +4,23 @@
 
 **v0.1.0** · [繁體中文](README.zh-TW.md) · [MIT license](LICENSE)
 
-Turn a front view into a full-size test pattern for a gusseted plush. Check the outline, preview a rocking motion and compare the available space with a proposed drive unit before making a fabric sample.
+Try an animated Christmas plush, then use one front view to draft a full-size test pattern and estimate space for a drive unit. Share a short clip with a sample maker to discuss which movements an existing mechanism can deliver.
 
-## First test with Pip
+## Try Christmas Santa
 
 Extract the source ZIP and open **index.html** in a modern browser. Keep its CSS and JavaScript files together. No installation, account, API key or internet connection is required for local use.
 
-1. Start with **Pip**, the original sample drawing. Try a seam height of **300 mm**, a side depth of **60 mm**, a **9 mm** seam allowance and a **90 mm** turning gap.
+1. The default **Christmas Santa** is an original animated design. Select **Try Me · 6 s**. Santa sways with the crank, waves a glowing star wand in each hand and opens his mouth in response to sound. Toggle sound and lights to compare the effects.
+2. The built-in toy sounds are synthesized in time with the motion. Listen for Santa's chuckle, sleigh bells and a springy bounce. You can also choose a local audio file you have permission to use. The app plays the first six seconds once, or the entire clip once if shorter. Record with sound enabled to include that audio. Turn sound off for a silent clip. The app does not extract audio from YouTube.
+3. Adjust the rocking angle and crank speed. Select **Record 6 s**, review the clip in the browser and choose **Download video**. Recording requires compatible canvas capture and MediaRecorder support. You can still preview the motion without recording.
+4. Switch to **Pip** or load a front-view image. Both rock as a single rigid shape with optional sound and light effects. Santa's arm and mouth movements are specific to the original demo. The tool does not infer a skeleton or animate lips in an uploaded image.
+
+## Check the shape with Pip
+
+1. Select **Pip**. Try a seam height of **300 mm**, a side depth of **60 mm**, a **9 mm** seam allowance and a **90 mm** turning gap.
 2. Inspect the outline around the smallest features. Drag vertices to correct the shape or use **Trace by hand** to draw a new boundary. Avoid crossing lines or doubling back.
 3. Choose **Save full-size SVG**. Print at actual size in a vector application, tiling across sheets if necessary. Disable fit-to-page. Measure the printed **50 mm** gauge before cutting.
 4. Enter the drive unit dimensions and position the pivot. Enable **Show motor box**. At 60 mm depth, a 50 mm deep housing meets the depth check exactly, while a 51 mm housing fails it. The front-view check is separate.
-5. Adjust the rocking angle and crank speed. Select **Record 6 s** and then **Download video** for a silent clip. Recording requires compatible canvas capture and MediaRecorder support. The preview still works without recording support.
 
 ## Use your own image
 
@@ -40,19 +46,27 @@ Join strip ends at matching **J** codes to make a ring. Match the blue dots on b
 
 ## What the motion estimate covers
 
-The preview rotates a rigid silhouette about a fixed pivot. A crank pin driving a slotted rocker illustrates the movement. The cutaway is schematic. The angle is the peak displacement to either side and RPM describes the crank speed.
+The fit calculation treats the outline as a rigid silhouette rotating about a fixed pivot, including when Santa’s arms move in the preview. A crank pin driving a slotted rocker illustrates the movement. The cutaway is schematic. The angle is the peak displacement to either side and RPM describes the crank speed.
 
 The fit check centers the drive rectangle on the pivot, allows **5 mm per side** and checks the swept outline with an extra allowance between sampled angles. Depth must be at least the housing depth plus **10 mm**. These are layout assumptions. A passing result does not establish space for wiring, fasteners, seams or stuffing. The preview does not model torque, loading, fabric stretch or deformation.
 
 ## Before tooling
 
-One image cannot establish hidden surfaces, darts, separate limbs or internal supports. This version models two flat faces and a constant-width gusset. Stuffing can change the finished dimensions. Treat the exports as prototype material.
+One image cannot establish hidden surfaces, darts, separate limbs or internal supports. This version models two flat faces and a constant-width gusset. Stuffing can change the finished dimensions. The pattern is a silhouette mockup. A sample maker still needs to design moving limbs, mounting points and wire routes.
 
 Sew a scrap-fabric sample, compare its stuffed dimensions with the target and check tight curves. Fit an inert mock housing with room for mounting and cables. Move the assembly by hand through its intended range and inspect for rubbing. Record changes and repeat with the intended fabric before committing to molds or production.
 
+### Ask a factory for a first sample
+
+Send the six-second clip, the target size and the housing dimensions. Ask for a low-cost sample using an existing drive and speaker before discussing custom tooling.
+
+- Which stock mechanism can sway the body and lift both arms? Can you show its speed, travel and housing dimensions in a short video?
+- Can one push button trigger the movement, lights and six-second audio together? What speaker and sound board fit inside the body?
+- Can you quote one working sample with sway and sound, then price the moving arms, illuminated wands and mouth separately? Include sample lead time, recording fees and any new tooling.
+
 ## Privacy and development
 
-Images and geometry stay in the local browser. There is no automatic upload or project saving. Export before leaving. A recording can show the original artwork. Review it before sharing.
+Images, selected audio and geometry stay in the local browser. There is no automatic upload or project saving. Export before leaving. A recording can contain the original artwork and sound. Check permission to share both before sending a clip.
 
 To test or rebuild the standalone version, run these commands from the repository root with a recent Node.js version. No third-party packages are needed.
 
