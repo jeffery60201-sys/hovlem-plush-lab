@@ -34,7 +34,7 @@
     const format=request.format;
     const plan=tiles.plan(p,format);
     const notes=[
-      'HOVLEM   /   PLUSH LAB    0.3.0','',
+      'HOVLEM   /   PLUSH LAB    0.3.1','',
       'Prototype for quotation and test sewing only. No tooling authorization.',
       '僅供詢價和試縫，尚未授權開模。','',
       '01  Choose the English or Chinese RFQ. Return the blank quote form with stock and custom options.',
@@ -72,6 +72,41 @@
         q.sample,q.tooling,q.total,q.w,q.h,q.d,q.fit?(q.fit.fits?'Pass 估計可容納':'Review 空間不足'):'',
         r.breakEvenOption===side?r.breakEven:''].map(v=>v??'');
     })]);
+  }
+  // Keep the review local and separate from supplier documents. A review is
+  // deliberately single-use per configuration: editing then undoing requires
+  // a new decision. Do not serialize artwork, media, names or freeform notes.
+  function reviewSession() {
+    let key='', current=null, revision=0, decision=null;
+    function sync(c,r,example,sourceVersion) {
+      const eligible=!!(r?.preferred && r.qty && r.stock.complete && r.custom.complete &&
+        sides.includes(r.preferred) && r[r.preferred].fit?.fits && c);
+      const spec=eligible ? Object.fromEntries([
+        'model','height','depth','seam','opening','motorW','motorH','motorD',
+        'pivotX','pivotY','angle','rpm','wave','lights','sound'
+      ].map(k=>[k,c[k]])) : null;
+      const token=eligible ? JSON.stringify([sourceVersion,spec,c.outline,r,example]) : '';
+      if(token!==key) {
+        key=token;
+        decision=null;
+        current=null;
+        if(eligible) {
+          const quote=s=>Object.fromEntries(['unit','moq','sample','tooling','orderQty','total','w','h','d']
+            .map(k=>[k,r[s][k]]).concat([['fit',r[s].fit.fits]]));
+          current={scope:example?'INTERNAL DEMO':'INTERNAL',revision:++revision,
+            purpose:'Shortlist for a sample discussion only. No purchase or tooling authorization.',
+            product:spec,quantity:r.qty,currency:r.currency,stock:quote('stock'),custom:quote('custom'),
+            candidate:r.preferred};
+        }
+      }
+      return {eligible,revision:current?.revision,reviewed:!!decision};
+    }
+    function confirm() {
+      if(!current || decision) throw Error('Review the current comparison first.');
+      decision=JSON.stringify({...current,reviewedAt:new Date().toISOString()},null,2);
+      return decision;
+    }
+    return {sync,confirm,read:()=>decision};
   }
   function init({save,applyHousing}) {
     const $=id=>document.getElementById(id);
@@ -129,20 +164,33 @@
         }
       }
     }
-    let report=null;
+    let report=null, previousCurrency='USD';
+    const review=reviewSession();
+    function showReview() {
+      const state=review.sync(c,report,demo,sourceTag);
+      $('confirm-choice').disabled=!state.eligible||state.reviewed;
+      $('review-json').disabled=!state.reviewed;
+      const label=state.eligible ?
+        'R'+state.revision+' · '+name(report.preferred)+
+        (state.reviewed?t(' · 已覆核',' · Reviewed'):t(' · 待覆核',' · Pending review')) :
+        t('確認兩案資料完整、有明確優先順序，且建議的機芯放得下，才能覆核。',
+          'Review requires two complete quotes and a preferred option that fits.');
+      set('review-status',(demo?t('模擬 · ','Demo · '):'')+label);
+    }
     function compare(){
       const q=quotes();
       const hint=$('verdict');
       const mark=demo?t('示例假設，非供應商報價。','Illustrative figures only. '):'';
       set('simulate',demo?t('清除範例','Clear example'):t('試算範例報價','Try sample prices'));
       $('simulate').disabled=!demo&&sides.some(s=>Object.values(q[s]).some(v=>v!==''));
-      $('currency').disabled=demo;
+      $('currency').disabled=demo||sides.some(s=>['unit','sample','tooling'].some(k=>q[s][k]!==''));
       const invalid=[...$('comparison').querySelectorAll('input')].some(e=>!e.validity.valid||/[eE]/.test(e.value));
       let r;
       if(!invalid && validOrder()) {
         try {r=sourcing.compare(c,{...values(),...q});} catch {r=null;}
       }
       report=r;
+      showReview();
       $('private-csv').disabled=!r||(r.stock.total===null&&r.custom.total===null);
       for(const s of sides) {
         const x=r?.[s],fit=x?.fit;
@@ -174,13 +222,15 @@
     }
     function simulate(){
       const example={stock:[48,54,30,4.2,500,50,0],custom:[46,50,30,3.6,1000,150,1400]};
+      if(!demo) previousCurrency=$('currency').value;
       demo=!demo;
+      $('currency').value=demo?'USD':previousCurrency;
       for(const s of sides) Object.keys(fields).forEach((k,i)=>{
         const el=$(s+'-'+k);
         el.value=demo?example[s][i]:'';
         el.readOnly=demo;
       });
-      compare();
+      updateDesk();
     }
 
     function printPdf() {
@@ -233,6 +283,9 @@
       if(video!==state.movieBlob) $('include-clip').checked=false;
       video=state.movieBlob;
       $('include-clip').disabled=!video;
+      if(!c||!p) review.sync(null,null,false,sourceTag);
+      // Changes can occur while the comparison is hidden, including an undo.
+      else if(screen!=='factory') review.sync(c,report,demo,sourceTag);
       if(c&&p&&screen==='factory'){
         labels();
         const fit=PlushMotion.fit(c);
@@ -277,6 +330,13 @@
     createCards();
     $('private-csv').onclick=()=>{if(report) save('INTERNAL-'+(demo?'DEMO-':'')+'costs.csv',costSheet(report,demo),'text/csv;charset=utf-8');};
     $('simulate').onclick=simulate;
+    $('confirm-choice').onclick=()=>{
+      review.confirm();
+      showReview();
+    };
+    $('review-json').onclick=()=>{
+      if(review.read()) save('INTERNAL-'+(demo?'DEMO-':'')+'review.json',review.read(),'application/json');
+    };
     $('qty').oninput=$('currency').onchange=updateDesk;
     $('format').onchange=()=>{$('print-format').value=$('format').value;updateDesk();};
     $('print-format').onchange=()=>{$('format').value=$('print-format').value;updateDesk();};
@@ -296,7 +356,7 @@
     };
     return {refresh};
   }
-  const api=Object.freeze({kit,parts,reply,costSheet,init});
+  const api=Object.freeze({kit,parts,reply,costSheet,reviewSession,init});
   if(node) module.exports=api;
   else globalThis.PlushFactory=api;
 })();

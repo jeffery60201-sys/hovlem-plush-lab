@@ -229,3 +229,9 @@ select {display:block;min-height:38px;border:1px solid #cad6d0;background:#fbfcf
  .top #indicator:not(:empty) {display:block}
  .top .row:has(#indicator:empty):has(#try[hidden]) {display:none}
 }
+
+.review {border-top:1px solid var(--line);margin-top:16px;padding-top:15px}
+.review p {margin-top:7px}
+.review .row {margin-top:12px}
+#review-status {font-weight:600;font-size:14px;color:var(--green)}
+#confirm-choice:enabled {color:white;background:var(--green)}

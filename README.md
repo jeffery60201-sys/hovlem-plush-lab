@@ -1,12 +1,80 @@
 # HOVLEM Plush Lab
 
-[**Open the demo**](https://jeffery60201-sys.github.io/hovlem-plush-lab/) · [Download source ZIP](https://github.com/jeffery60201-sys/hovlem-plush-lab/archive/refs/heads/main.zip)
+**Product development · International sourcing · Local-first web application**
 
-**v0.3.0** · [繁體中文](README.zh-TW.md) · [MIT license](LICENSE)
+[Factory demo](https://jeffery60201-sys.github.io/hovlem-plush-lab/?v=301#factory) · [Motion preview](https://jeffery60201-sys.github.io/hovlem-plush-lab/?v=301#motion) · [Download current source ZIP](https://github.com/jeffery60201-sys/hovlem-plush-lab/archive/refs/heads/main.zip) · [繁體中文](README.zh-TW.md) · [MIT](LICENSE)
 
-Try an animated Christmas plush, then use one front view to draft a full-size test pattern and estimate space for a drive unit. Share a short clip with a sample maker to discuss which movements an existing mechanism can deliver.
+**Can the lower-priced mechanism fit the toy, and does it make sense at this volume?** Use Maple, an original reindeer concept, to compare stock and custom drives. This independent portfolio simulation uses fictional pricing. It contains no employer project, customer order or purchasing record.
 
-## [Factory kit and mechanism comparison](https://jeffery60201-sys.github.io/hovlem-plush-lab/?v=300#factory)
+## Business problem
+
+A lower unit price can hide extra inventory and tooling fees. A drive that looks attractive in a spreadsheet may also collide with the shell when the toy rocks. Product and sourcing teams need to check both before asking for a sample.
+
+## Target users
+
+Product developers specify movement and size. Sourcing staff compare quotes on a common basis. Sample makers receive the trial pattern and questions they need to resolve. Internal quotes stay with the reviewer.
+
+## My contribution
+
+I drew on my experience coordinating U.S. seasonal product development to define the sampling brief, quote comparison rules and handoff between the buyer and sample maker. I use AI-assisted development and test the calculations, user interactions and export boundaries with synthetic examples.
+
+## Solution
+
+A browser application turns a front view into a test pattern, previews movement and checks drive clearance. It produces an English and Traditional Chinese request for quotation (RFQ) and an internal comparison. A person must confirm the shortlist before downloading a review record. The app never sends an email or places an order.
+
+## Workflow
+
+1. **Define** the outer silhouette, seam dimensions, pivot and target motion.
+2. **Check fit** across the swing and through the gusset depth. Ask the factory to verify wiring, fasteners and movement under load.
+3. **Compare** minimum order quantities (MOQs), unit prices, sample fees and tooling. Check the cost crossover and excess units.
+4. **Review** the proposed option. Export the internal review as JSON and the cost sheet as CSV separately from the supplier ZIP.
+
+## System architecture
+
+| Responsibility | Implementation |
+| --- | --- |
+| Local input and drawing | [Application](app.js) and [contour tracing](contour.js) use browser canvas and editable vertices. |
+| Geometry and fit | [Pattern](pattern.js) creates the mirrored shell and strips. [Motion](motion.js) checks the housing envelope. |
+| Decision support | [Sourcing](sourcing.js) computes quantities, fees and eligibility. [Factory](factory.js) handles review state and separates private and supplier exports. |
+| Delivery | [Print tiling](tiles.js), [ZIP](pack.js) and [offline builder](bundle.js) run without an application server. |
+
+## Interactive demo
+
+Open [Factory](https://jeffery60201-sys.github.io/hovlem-plush-lab/?v=301#factory), select **English** and **Try sample prices**. These are illustrative USD inputs for the default Maple configuration.
+
+| Quantity requested | Stock first order | Custom first order | Decision |
+| ---: | ---: | ---: | --- |
+| 600 | $2,570.00 | $5,150.00 | Check stock first. The custom MOQ adds 400 units. |
+| 2,500 | $10,550.00 | $10,550.00 | Tie. The app withholds a recommendation. |
+| 2,501 | $10,554.20 | $10,553.60 | Custom is $0.60 lower if both drives fit. |
+
+At 600 units, click **Confirm shortlist**, then **Save internal JSON**. Change the quantity to 2,500. The previous review is invalidated. Set the gusset to 39 mm and both 30 mm housings fail the 10 mm clearance requirement. Restore 40 mm to meet the depth threshold and check planar clearance separately.
+
+## Test results
+
+**v0.3.1 · January 1, 2027** — Node.js 24.24.0 passed 53 of 53 tests, including fit boundaries, incomplete prices, the exact cost crossover, review invalidation and the separate supplier ZIP. The previous version passed its 50 automated checks, but selecting TWD before opening the demo mislabeled the illustrative USD prices. The updated demo uses USD, updates the inquiry and restores the selected currency on exit.
+
+Chrome 159 passed the source workflow at 1,440 px and the single-file workflow in a simulated 390 px mobile viewport. Factory layout checks covered 320, 375, 390, 414, 768, 1,024 and 1,440 px. Checks included ZIP contents, JSON, CSV, Letter PDF, SVG, DXF, image import and language switching. These were local browser checks. Physical phones, Safari, print scale on paper and a manufactured sample remain unverified.
+
+Run `node --test` for the built-in suite. For the optional [browser checks](browser-qa.cjs), run `node browser-qa.cjs` with Chrome, Playwright and JSZip available. The app itself has no package dependencies.
+
+## Business impact
+
+This example makes the $2,580 first-order difference and 400 extra units visible before a sample discussion. The price advantage reverses above 2,500 units under fixed-price assumptions. These are calculations on fictional inputs. No realized savings, revenue or time reduction have been measured.
+
+## Limitations
+
+A single image cannot recover hidden panels, physical tolerances or torque. Review state lasts only in the current tab and has no verified user identity. The review records a shortlist for discussion. A sample maker and responsible buyer must separately approve physical samples and tooling. Comparison excludes freight, duty, credit terms and holding costs.
+
+## Next steps
+
+Compare predicted and measured clearances with a physical mockup. Record discrepancies across fabric types, then decide whether to adjust the clearance assumptions. Test quote changes against anonymized, authorized examples before considering a team deployment.
+
+---
+
+# Operating guide
+
+## [Factory kit and mechanism comparison](https://jeffery60201-sys.github.io/hovlem-plush-lab/?v=301#factory)
 
 1. Finalize the motion and settings. Record a clip before opening **Factory** if the recipient should see the movement. Changing the design resets the recording.
 2. Adjust the initial request of 600 units in USD. Ask for a stock mechanism drawing and a working sample before authorizing tooling.

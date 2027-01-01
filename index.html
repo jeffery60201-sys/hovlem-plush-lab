@@ -28,7 +28,7 @@ SOFTWARE.
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: blob:; media-src blob:; form-action 'none'; base-uri 'none'">
   <title>HOVLEM · Plush Lab</title>
-  <link rel="stylesheet" href="style.css?v=300">
+  <link rel="stylesheet" href="style.css?v=301">
 </head>
 <body>
   <header><div class="bar shell">
@@ -145,7 +145,16 @@ SOFTWARE.
               <div id="verdict" role="status"></div>
               <div class="row" style="margin-top:12px"><button id="private-csv" disabled data-en="Save private costs CSV">下載內部比價 CSV</button>
                 <small data-en="Session only. Save before closing.">比價資料僅暫存於這一頁，關閉前請下載。</small></div>
-              <p id="formula" class="sub" data-en="First order = unit price × the larger of target quantity and MOQ + sample fee + tooling. Freight and duties excluded. Changing currencies does not convert amounts.">首單金額為單價乘以訂購量與 MOQ 兩者中的較大值，再加樣品費和模具費。未含運費與稅費，切換幣別不會換匯。</p>
+              <p id="formula" class="sub" data-en="First order = unit price × the larger of target quantity and MOQ + sample fee + tooling. Freight and duties excluded. Clear all prices and fees to switch currencies. Demo prices use USD.">首單金額為單價乘以訂購量與 MOQ 兩者中的較大值，再加樣品費和模具費。未含運費與稅費，切換幣別前請先清空單價與費用，範例固定使用美元。</p>
+              <div class="review">
+                <h2 data-en="Internal sample review">內部試樣覆核</h2>
+                <p id="review-status" role="status"></p>
+                <p class="sub" data-en="Check the dimensions and pricing basis before shortlisting. Edits invalidate the review. Only the internal JSON includes the decision. No order is placed.">請先核對機芯尺寸及報價範圍。更動規格或報價後需重新覆核。決策只寫入內部 JSON，不會下單。</p>
+                <div class="row">
+                  <button id="confirm-choice" disabled data-en="Confirm shortlist">確認優先試樣方案</button>
+                  <button id="review-json" disabled data-en="Save internal JSON">下載內部覆核 JSON</button>
+                </div>
+              </div>
             </div>
             <div class="desk">
               <div class="spread">
@@ -186,22 +195,22 @@ SOFTWARE.
       </div>
     </div>
     <footer>
-      <b>HOVLEM Plush Lab · v0.3.0</b>
+      <b>HOVLEM Plush Lab · v0.3.1</b>
       <span data-en="Prototype only. A single view cannot recover hidden panels or a complete 3D toy. Test in scrap fabric before tooling.">本工具以正面輪廓、鏡像背片及等寬側圍試作，無法從單張圖還原完整立體版型。開模前請先以便宜布料試縫。</span>
     </footer>
   </main>
-  <script src="contour.js?v=300"></script>
-  <script src="pattern.js?v=300"></script>
-  <script src="motion.js?v=300"></script>
-  <script src="sample.js?v=300"></script>
-  <script src="holiday.js?v=300"></script>
-  <script src="maple-art.js?v=300"></script>
-  <script src="maple.js?v=300"></script>
-  <script src="sound.js?v=300"></script>
-  <script src="tiles.js?v=300"></script>
-  <script src="sourcing.js?v=300"></script>
-  <script src="pack.js?v=300"></script>
-  <script src="factory.js?v=300"></script>
-  <script src="app.js?v=300"></script>
+  <script src="contour.js?v=301"></script>
+  <script src="pattern.js?v=301"></script>
+  <script src="motion.js?v=301"></script>
+  <script src="sample.js?v=301"></script>
+  <script src="holiday.js?v=301"></script>
+  <script src="maple-art.js?v=301"></script>
+  <script src="maple.js?v=301"></script>
+  <script src="sound.js?v=301"></script>
+  <script src="tiles.js?v=301"></script>
+  <script src="sourcing.js?v=301"></script>
+  <script src="pack.js?v=301"></script>
+  <script src="factory.js?v=301"></script>
+  <script src="app.js?v=301"></script>
 </body>
 </html>
