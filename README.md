@@ -1,5 +1,7 @@
 # HOVLEM Plush Lab
 
+[![Public health](https://github.com/jeffery60201-sys/hovlem-plush-lab/actions/workflows/public-health.yml/badge.svg?branch=main)](https://github.com/jeffery60201-sys/hovlem-plush-lab/actions/workflows/public-health.yml)
+
 **Product development · International sourcing · Local-first web application**
 
 [Factory demo](https://jeffery60201-sys.github.io/hovlem-plush-lab/?v=301#factory) · [Motion preview](https://jeffery60201-sys.github.io/hovlem-plush-lab/?v=301#motion) · [Download current source ZIP](https://github.com/jeffery60201-sys/hovlem-plush-lab/archive/refs/heads/main.zip) · [繁體中文](README.zh-TW.md) · [MIT](LICENSE)
